@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ranjan Chauhan | Cybersecurity Researcher</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #020c06;
+      --bg2: #04180b;
+      --bg3: #071f0f;
+      --green: #00ff6a;
+      --green2: #00c450;
+      --cyan: #00ffe7;
+      --red: #ff2d55;
+      --dim: #1a3a24;
+      --text: #c8f5d8;
+      --muted: #5a8a6a;
+      --card: #071a0f;
+      --border: #0d3a1a;
+      --glow: 0 0 20px rgba(0,255,106,0.3);
+      --glow2: 0 0 40px rgba(0,255,106,0.15);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      border: 2px solid var(--green);
+      border-radius: 50%;
+      position: fixed; pointer-events: none;
+      z-index: 9999; transition: transform 0.1s;
+      box-shadow: 0 0 10px var(--green);
+    }
+    .cursor-trail {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      position: fixed; pointer-events: none;
+      z-index: 9998; opacity: 0.5;
+      transition: all 0.15s ease;
+    }
+
+    /* Scanline overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,255,106,0.015) 2px,
+        rgba(0,255,106,0.015) 4px
+      );
+      pointer-events: none; z-index: 1000;
+    }
+
+    /* Matrix canvas */
+    #matrix-bg {
+      position: fixed; top:0; left:0;
+      width:100%; height:100%;
+      z-index: 0; opacity: 0.07;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top:0; left:0; right:0;
+      z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 3rem;
+      background: rgba(2,12,6,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--green);
+      letter-spacing: 2px;
+      text-shadow: var(--glow);
+    }
+    .nav-logo span { color: var(--cyan); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--muted); text-decoration: none;
+      font-size: 0.85rem; letter-spacing: 1px;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:-4px; left:0;
+      width:0; height:1px; background: var(--green);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 0 3rem;
+      position: relative; z-index: 1;
+    }
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+    .hero-tag {
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--green); font-size: 0.8rem;
+      letter-spacing: 3px; margin-bottom: 1rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-tag::before { content: '> '; }
+    .hero-name {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 900; line-height: 1.1;
+      color: #fff;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero-name .accent { color: var(--green); text-shadow: var(--glow); }
+    .hero-title {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.75rem, 1.5vw, 0.95rem);
+      color: var(--cyan);
+      margin: 1rem 0 1.5rem;
+      line-height: 1.8;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .hero-desc {
+      color: var(--muted); font-size: 1rem;
+      line-height: 1.7; max-width: 480px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; margin-top: 2rem;
+      animation: fadeUp 0.6s 0.4s ease both;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 0.75rem 1.8rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem; letter-spacing: 1px;
+      border: none; cursor: pointer;
+      transition: all 0.3s; text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: var(--green); color: #000;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      background: var(--cyan); box-shadow: 0 0 30px rgba(0,255,231,0.5);
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--green); color: var(--green);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .btn-outline:hover {
+      background: rgba(0,255,106,0.1); box-shadow: var(--glow);
+      transform: translateY(-2px);
+    }
+
+    /* Hero Visual */
+    .hero-visual {
+      animation: fadeUp 0.6s 0.5s ease both;
+      position: relative;
+    }
+    .terminal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: var(--glow2), inset 0 0 40px rgba(0,255,106,0.03);
+    }
+    .terminal-bar {
+      background: var(--bg3);
+      padding: 0.6rem 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .t-dot { width:10px; height:10px; border-radius:50%; }
+    .t-dot:nth-child(1) { background: var(--red); }
+    .t-dot:nth-child(2) { background: #ffbd2e; }
+    .t-dot:nth-child(3) { background: var(--green); }
+    .t-title {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem; color: var(--muted);
+      margin-left: 0.5rem;
+    }
+    .terminal-body {
+      padding: 1.5rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem; line-height: 2;
+    }
+    .t-line { display: flex; gap: 0.5rem; }
+    .t-prompt { color: var(--green); }
+    .t-cmd { color: var(--cyan); }
+    .t-out { color: var(--text); padding-left: 1rem; }
+    .t-out.red { color: var(--red); }
+    .t-out.green { color: var(--green); }
+    .t-out.dim { color: var(--muted); }
+    .blink { animation: blink 1s infinite; }
+    @keyframes blink { 0%,100%{ opacity:1 } 50%{ opacity:0 } }
+
+    /* Stats strip */
+    .stats-strip {
+      position: relative; z-index:1;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 3rem;
+    }
+    .stats-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; gap: 3rem; flex-wrap: wrap;
+      justify-content: center;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem; font-weight: 700;
+      color: var(--green); text-shadow: var(--glow);
+    }
+    .stat-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem; color: var(--muted);
+      letter-spacing: 2px; margin-top: 0.2rem;
+    }
+
+    /* SECTIONS */
+    section { position: relative; z-index:1; padding: 6rem 3rem; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem; color: var(--green);
+      letter-spacing: 3px; margin-bottom: 0.5rem;
+    }
+    .section-tag::before { content: '// '; color: var(--muted); }
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 700; color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    .section-title span { color: var(--green); }
+    .section-line {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, var(--green), transparent);
+      margin-bottom: 3rem;
+    }
+
+    /* ABOUT */
+    #about { background: var(--bg2); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: start;
+    }
+    .about-text p {
+      color: var(--muted); line-height: 1.8;
+      margin-bottom: 1rem; font-size: 1rem;
+    }
+    .about-text p strong { color: var(--green); }
+    .about-info { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+    .info-row {
+      display: flex; gap: 1rem; align-items: center;
+      font-family: 'Share Tech Mono', monospace; font-size: 0.8rem;
+    }
+    .info-key { color: var(--green); min-width: 100px; }
+    .info-val { color: var(--text); }
+    .about-skills-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem; color: var(--cyan);
+      margin-bottom: 1.5rem; letter-spacing: 1px;
+    }
+    .skill-bar-wrap { margin-bottom: 1rem; }
+    .skill-bar-label {
+      display: flex; justify-content: space-between;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem; color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+    .skill-bar-bg {
+      height: 4px; background: var(--dim);
+      border-radius: 2px; overflow: hidden;
+    }
+    .skill-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--green), var(--cyan));
+      border-radius: 2px;
+      box-shadow: 0 0 8px var(--green);
+      animation: fillBar 1.5s ease forwards;
+      width: 0;
+    }
+    @keyframes fillBar { to { width: var(--w); } }
+
+    /* EXPERIENCE */
+    #experience { background: var(--bg); }
+    .timeline { position: relative; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 16px; top: 0; bottom: 0;
+      width: 1px; background: linear-gradient(180deg, var(--green), transparent);
+    }
+    .exp-item {
+      display: flex; gap: 2rem;
+      margin-bottom: 2.5rem; position: relative;
+    }
+    .exp-dot {
+      width: 34px; height: 34px; min-width: 34px;
+      border: 2px solid var(--green);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg);
+      box-shadow: var(--glow);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem; color: var(--green);
+      z-index: 1;
+    }
+    .exp-card {
+      flex: 1; background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--green);
+      padding: 1.5rem;
+      transition: all 0.3s;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+    }
+    .exp-card:hover {
+      border-color: var(--green);
+      box-shadow: var(--glow2);
+      transform: translateX(4px);
+    }
+    .exp-role {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem; font-weight: 700; color: #fff;
+      margin-bottom: 0.25rem;
+    }
+    .exp-company { color: var(--green); font-size: 0.9rem; margin-bottom: 0.25rem; }
+    .exp-date {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem; color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .exp-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+    .exp-desc li { margin-bottom: 0.4rem; list-style: none; padding-left: 1rem; position: relative; }
+    .exp-desc li::before { content: '▸'; color: var(--green); position: absolute; left: 0; }
+
+    /* SKILLS */
+    #skills { background: var(--bg2); }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      transition: all 0.3s;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+    .skill-card:hover {
+      border-color: var(--green);
+      box-shadow: var(--glow2);
+      transform: translateY(-4px);
+    }
+    .skill-card-icon {
+      font-size: 1.8rem; margin-bottom: 1rem;
+    }
+    .skill-card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.9rem; color: var(--green);
+      margin-bottom: 1rem; letter-spacing: 1px;
+    }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .skill-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem; color: var(--cyan);
+      border: 1px solid rgba(0,255,231,0.3);
+      padding: 0.2rem 0.6rem;
+      background: rgba(0,255,231,0.05);
+    }
+
+    /* PROJECTS */
+    #projects { background: var(--bg); }
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2rem; position: relative; overflow: hidden;
+      transition: all 0.3s;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    }
+    .project-card::before {
+      content: '';
+      position: absolute; top:0; left:0; right:0; height:2px;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .project-card:hover::before { transform: scaleX(1); }
+    .project-card:hover {
+      border-color: var(--green);
+      box-shadow: var(--glow2);
+      transform: translateY(-4px);
+    }
+    .project-badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem; color: var(--green);
+      border: 1px solid var(--green);
+      padding: 0.2rem 0.6rem; display: inline-block;
+      margin-bottom: 1rem; letter-spacing: 2px;
+    }
+    .project-name {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem; font-weight: 700;
+      color: #fff; margin-bottom: 0.75rem;
+    }
+    .project-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.5rem; }
+    .project-stack { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .project-tech {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem; color: var(--muted);
+      border: 1px solid var(--dim); padding: 0.2rem 0.5rem;
+    }
+
+    /* CERTIFICATIONS */
+    #certs { background: var(--bg2); }
+    .cert-card {
+      display: flex; align-items: center; gap: 1.5rem;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 1.5rem; margin-bottom: 1rem;
+      transition: all 0.3s;
+    }
+    .cert-card:hover {
+      border-color: var(--green);
+      box-shadow: var(--glow2);
+    }
+    .cert-icon {
+      width: 48px; height: 48px; min-width: 48px;
+      border: 2px solid var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: var(--glow);
+    }
+    .cert-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem; font-weight: 700; color: #fff;
+    }
+    .cert-issuer {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem; color: var(--green); margin-top: 0.2rem;
+    }
+
+    /* CONTACT */
+    #contact { background: var(--bg); }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: start;
+    }
+    .contact-info p {
+      color: var(--muted); line-height: 1.8; margin-bottom: 2rem;
+    }
+    .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+    .contact-link {
+      display: flex; align-items: center; gap: 1rem;
+      color: var(--text); text-decoration: none;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: all 0.3s;
+    }
+    .contact-link:hover {
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: var(--glow2);
+      transform: translateX(6px);
+    }
+    .contact-link-icon { font-size: 1.2rem; color: var(--green); }
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem; color: var(--green); letter-spacing: 1px;
+    }
+    .form-input, .form-textarea {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.3s;
+      width: 100%;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 10px rgba(0,255,106,0.1);
+    }
+    .form-textarea { resize: vertical; min-height: 120px; }
+
+    /* FOOTER */
+    footer {
+      position: relative; z-index:1;
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-copy {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem; color: var(--muted);
+    }
+    .footer-copy span { color: var(--green); }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem; color: var(--muted);
+      text-decoration: none; transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--green); }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(20px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity:0; transform: translateY(30px);
+      transition: all 0.7s ease;
+    }
+    .reveal.visible {
+      opacity:1; transform: translateY(0);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 2px; }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 4rem 1.5rem; }
+      #hero { padding: 0 1.5rem; }
+      .hero-inner { grid-template-columns: 1fr; gap: 2rem; padding-top: 5rem; }
+      .about-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .stats-inner { gap: 1.5rem; }
+      footer { padding: 1.5rem; }
+    }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column; gap: 4px;
+      cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      width: 22px; height: 2px;
+      background: var(--green);
+      display: block; transition: all 0.3s;
+    }
+    @media (max-width: 768px) { .hamburger { display: flex; } }
+
+    /* Glitch effect */
+    .glitch {
+      position: relative;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute; top:0; left:0;
+      width:100%; height:100%;
+      font-family: inherit;
+    }
+    .glitch::before {
+      color: var(--cyan);
+      animation: glitch1 4s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+      transform: translate(-2px);
+    }
+    .glitch::after {
+      color: var(--red);
+      animation: glitch2 4s infinite;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+      transform: translate(2px);
+    }
+    @keyframes glitch1 {
+      0%,95%,100% { opacity:0; transform: translate(-2px); }
+      96% { opacity:1; transform: translate(-4px, 2px); }
+      98% { opacity:1; transform: translate(-2px); }
+    }
+    @keyframes glitch2 {
+      0%,95%,100% { opacity:0; transform: translate(2px); }
+      97% { opacity:1; transform: translate(4px, -2px); }
+      99% { opacity:1; transform: translate(2px); }
+    }
+
+    .typing-cursor { display: inline-block; }
+  </style>
+</head>
+<body>
+
+<canvas id="matrix-bg"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursor-trail"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>&lt;</span>RC<span>/&gt;</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#experience">experience</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <p class="hero-tag">Cybersecurity Researcher & Trainer</p>
+      <h1 class="hero-name glitch" data-text="RANJAN CHAUHAN">
+        RANJAN <span class="accent">CHAUHAN</span>
+      </h1>
+      <p class="hero-title">
+        🛡️ Cybersecurity Trainer @ The DROP Org<br/>
+        🤖 AI + Security Researcher<br/>
+        🕷️ Bug Bounty Hunter | Web App Pentester<br/>
+        🐍 Python Automation Developer
+      </p>
+      <p class="hero-desc">
+        Bridging the gap between real-world security research and practical education. Final semester BCA student actively working in cybersecurity — reporting vulnerabilities, building AI-powered tools, and training the next generation of ethical hackers.
+      </p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn btn-primary">[ CONTACT ME ]</a>
+        <a href="https://github.com/ghostempireis" target="_blank" class="btn btn-outline">[ GITHUB ]</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="t-dot"></div>
+          <div class="t-dot"></div>
+          <div class="t-dot"></div>
+          <span class="t-title">ranjan@ghostempire:~$</span>
+        </div>
+        <div class="terminal-body">
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> whoami</span></div>
+          <div class="t-out green">ranjan_chauhan</div>
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> cat role.txt</span></div>
+          <div class="t-out">Cybersecurity Trainer &amp; Researcher</div>
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> cat skills.sh | grep top</span></div>
+          <div class="t-out dim">► Web App Pentesting</div>
+          <div class="t-out dim">► Bug Bounty Hunting</div>
+          <div class="t-out dim">► Python Automation</div>
+          <div class="t-out dim">► AI-Powered Security Tools</div>
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> nmap --status</span></div>
+          <div class="t-out red">[ ACTIVELY HUNTING BUGS ]</div>
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> <span class="blink">_</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat">
+      <div class="stat-num" data-count="10">0</div>
+      <div class="stat-label">BUGS REPORTED</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-count="2">0</div>
+      <div class="stat-label">YEARS EXPERIENCE</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-count="3">0</div>
+      <div class="stat-label">PLATFORMS (BB)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-count="100">0</div>
+      <div class="stat-label">LABS PRACTICED</div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="section-tag">ABOUT ME</div>
+    <h2 class="section-title">Who Am <span>I?</span></h2>
+    <div class="section-line"></div>
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>I'm <strong>Ranjan Chauhan</strong>, a Cybersecurity Trainer at <strong>The DROP Organization</strong> and an AI + Cybersecurity Researcher with hands-on experience in bug bounty hunting, web application security, and Python-based automation.</p>
+        <p>Currently in my <strong>final semester of BCA</strong> while actively working in the cybersecurity field — combining academic knowledge with real-world practice. I train students in ethical hacking, web application pentesting, and cybersecurity fundamentals — both online and offline.</p>
+        <p>My goal is to become a <strong>leading cybersecurity educator and researcher in India</strong> — bridging the gap between real-world security research and practical education.</p>
+        <div class="about-info">
+          <div class="info-row"><span class="info-key">LOCATION:</span><span class="info-val">Chandigarh, India</span></div>
+          <div class="info-row"><span class="info-key">EMAIL:</span><span class="info-val"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="91e3f0fffbf0ffbffee2f8ffe5d1f6fcf0f8fdbff2fefc">[email&#160;protected]</a></span></div>
+          <div class="info-row"><span class="info-key">GITHUB:</span><span class="info-val">@ghostempireis</span></div>
+          <div class="info-row"><span class="info-key">DEGREE:</span><span class="info-val">BCA (Final Semester)</span></div>
+          <div class="info-row"><span class="info-key">STATUS:</span><span class="info-val" style="color:var(--green)">● ACTIVELY HUNTING</span></div>
+        </div>
+      </div>
+      <div class="about-skills">
+        <div class="about-skills-title">CORE COMPETENCIES</div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Web Application Pentesting</span><span>90%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="--w:90%"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Bug Bounty Hunting</span><span>85%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="--w:85%"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Python Scripting</span><span>80%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="--w:80%"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Burp Suite Pro</span><span>88%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="--w:88%"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Vulnerability Assessment</span><span>85%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="--w:85%"></div></div>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>AI Security Tools</span><span>75%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="--w:75%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-inner">
+    <div class="section-tag">WORK HISTORY</div>
+    <h2 class="section-title">Experience <span>Log</span></h2>
+    <div class="section-line"></div>
+    <div class="timeline">
+      <div class="exp-item reveal">
+        <div class="exp-dot">01</div>
+        <div class="exp-card">
+          <div class="exp-role">Cybersecurity Trainer</div>
+          <div class="exp-company">The DROP Organization</div>
+          <div class="exp-date">📅 March 2026 – Present · Durgapur</div>
+          <ul class="exp-desc">
+            <li>Delivering online and offline cybersecurity training programs across India</li>
+            <li>Teaching ethical hacking, web application security, penetration testing</li>
+            <li>Training on AI-powered security concepts and modern attack techniques</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-item reveal">
+        <div class="exp-dot">02</div>
+        <div class="exp-card">
+          <div class="exp-role">Bug Bounty Hunter</div>
+          <div class="exp-company">Bugcrowd</div>
+          <div class="exp-date">📅 July 2024 – March 2026 · India</div>
+          <ul class="exp-desc">
+            <li>Reported 10+ security vulnerabilities including XSS, IDOR, SSRF and authentication bypasses</li>
+            <li>Automated reconnaissance workflows with custom tools and scripts</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-item reveal">
+        <div class="exp-dot">03</div>
+        <div class="exp-card">
+          <div class="exp-role">Cybersecurity Researcher (AI + Bug Bounty)</div>
+          <div class="exp-company">Freelancer – Self Employed</div>
+          <div class="exp-date">📅 February 2024 – Present</div>
+          <ul class="exp-desc">
+            <li>Reporting vulnerabilities through Bugcrowd, Intigriti, and OpenBugBounty</li>
+            <li>Developing AI-powered tools for payload generation, recon, and automation</li>
+            <li>Daily labs on PortSwigger Web Security Academy, HackTheBox, and DVWA</li>
+            <li>Analyzing CVEs and building scripts to reproduce real-world attacks</li>
+            <li>Using Burp Suite Pro + custom Python scripts for web app pentesting</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-item reveal">
+        <div class="exp-dot">04</div>
+        <div class="exp-card">
+          <div class="exp-role">Cybersecurity Intern</div>
+          <div class="exp-company">Redynox</div>
+          <div class="exp-date">📅 August 2025 – September 2025 · Remote</div>
+          <ul class="exp-desc">
+            <li>Worked on real-world projects in penetration testing, network security, vulnerability assessments, and incident response</li>
+            <li>Collaborated with professional cybersecurity team, reporting to Supervisor Ankit Mathur</li>
+            <li>Enhanced technical and analytical skills through live simulations and vulnerability analysis</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-item reveal">
+        <div class="exp-dot">05</div>
+        <div class="exp-card">
+          <div class="exp-role">Campus Ambassador</div>
+          <div class="exp-company">My Job Grow</div>
+          <div class="exp-date">📅 June 2025 – September 2025 · Chandigarh</div>
+          <ul class="exp-desc">
+            <li>Promoted internship and career development programs to students across technical and non-technical backgrounds</li>
+            <li>Led outreach campaigns to drive internship registrations and build an engaged student network</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <div class="section-tag">TECH ARSENAL</div>
+    <h2 class="section-title">Skills & <span>Tools</span></h2>
+    <div class="section-line"></div>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🕷️</div>
+        <div class="skill-card-title">WEB PENTESTING</div>
+        <div class="skill-tags">
+          <span class="skill-tag">XSS</span>
+          <span class="skill-tag">CSRF</span>
+          <span class="skill-tag">IDOR</span>
+          <span class="skill-tag">SSRF</span>
+          <span class="skill-tag">Auth Bypass</span>
+          <span class="skill-tag">SQL Injection</span>
+          <span class="skill-tag">OWASP Top 10</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🔧</div>
+        <div class="skill-card-title">TOOLS</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Burp Suite Pro</span>
+          <span class="skill-tag">Nmap</span>
+          <span class="skill-tag">Metasploit</span>
+          <span class="skill-tag">Wireshark</span>
+          <span class="skill-tag">Nikto</span>
+          <span class="skill-tag">SQLMap</span>
+          <span class="skill-tag">DVWA</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🐍</div>
+        <div class="skill-card-title">PROGRAMMING</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Bash Scripting</span>
+          <span class="skill-tag">Automation</span>
+          <span class="skill-tag">Recon Scripts</span>
+          <span class="skill-tag">Payload Gen</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🤖</div>
+        <div class="skill-card-title">AI + SECURITY</div>
+        <div class="skill-tags">
+          <span class="skill-tag">AI-Powered Recon</span>
+          <span class="skill-tag">LLM Security</span>
+          <span class="skill-tag">Automated Testing</span>
+          <span class="skill-tag">BugBot (WIP)</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🎯</div>
+        <div class="skill-card-title">BUG BOUNTY PLATFORMS</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Bugcrowd</span>
+          <span class="skill-tag">Intigriti</span>
+          <span class="skill-tag">OpenBugBounty</span>
+          <span class="skill-tag">HackerOne</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🏋️</div>
+        <div class="skill-card-title">PRACTICE LABS</div>
+        <div class="skill-tags">
+          <span class="skill-tag">PortSwigger Labs</span>
+          <span class="skill-tag">HackTheBox</span>
+          <span class="skill-tag">TryHackMe</span>
+          <span class="skill-tag">DVWA</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-inner">
+    <div class="section-tag">ACTIVE BUILDS</div>
+    <h2 class="section-title">Current <span>Projects</span></h2>
+    <div class="section-line"></div>
+    <div class="projects-grid">
+      <div class="project-card reveal">
+        <div class="project-badge">ACTIVE</div>
+        <div class="project-name">🤖 BugBot</div>
+        <div class="project-desc">AI-powered personal hacking assistant. Automates reconnaissance, payload generation, and vulnerability discovery workflows using large language models and custom Python modules.</div>
+        <div class="project-stack">
+          <span class="project-tech">Python</span>
+          <span class="project-tech">AI/LLM</span>
+          <span class="project-tech">Recon</span>
+          <span class="project-tech">Automation</span>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-badge">ONGOING</div>
+        <div class="project-name">📁 GitHub Security Portfolio</div>
+        <div class="project-desc">Comprehensive collection of vulnerability writeups, security tools, and proof-of-concept scripts. Documents real-world bug bounty findings and CTF solutions.</div>
+        <div class="project-stack">
+          <span class="project-tech">Writeups</span>
+          <span class="project-tech">PoC Scripts</span>
+          <span class="project-tech">CVE Analysis</span>
+          <span class="project-tech">GitHub</span>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-badge">ONGOING</div>
+        <div class="project-name">⚡ AI + CyberSec Workflows</div>
+        <div class="project-desc">Building integrated AI + Cybersecurity workflows that combine machine learning with traditional security testing methodologies for next-gen automated penetration testing.</div>
+        <div class="project-stack">
+          <span class="project-tech">AI Integration</span>
+          <span class="project-tech">Pentesting</span>
+          <span class="project-tech">Python</span>
+          <span class="project-tech">Burp Suite</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTS -->
+<section id="certs">
+  <div class="section-inner">
+    <div class="section-tag">EDUCATION & CERTS</div>
+    <h2 class="section-title">Credentials & <span>Training</span></h2>
+    <div class="section-line"></div>
+    <div class="reveal">
+      <div class="cert-card">
+        <div class="cert-icon">🎓</div>
+        <div>
+          <div class="cert-name">Bachelor of Computer Applications (BCA)</div>
+          <div class="cert-issuer">Khalsa College of Engineering & Technology (NAAC Grade A) · Aug 2023 – May 2026</div>
+        </div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-icon">🏫</div>
+        <div>
+          <div class="cert-name">Intermediate (Class 12th) – Physical Sciences</div>
+          <div class="cert-issuer">Shri Krishna Uchh Vidyalay Cum Inter College · 2020 – 2022</div>
+        </div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-icon">🛡️</div>
+        <div>
+          <div class="cert-name">The Cybersecurity Threat Landscape</div>
+          <div class="cert-issuer">Certification · Cybersecurity Domain</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-tag">GET IN TOUCH</div>
+    <h2 class="section-title">Contact <span>Me</span></h2>
+    <div class="section-line"></div>
+    <div class="contact-grid reveal">
+      <div class="contact-info">
+        <p>Open to cybersecurity collaborations, bug bounty partnerships, training opportunities, and research projects. Whether you need a pentester, trainer, or AI security researcher — let's connect.</p>
+        <div class="contact-links">
+          <a href="/cdn-cgi/l/email-protection#b8cad9d6d2d9d696d7cbd1d6ccf8dfd5d9d1d496dbd7d5" class="contact-link">
+            <span class="contact-link-icon">📧</span>
+            <span class="__cf_email__" data-cfemail="1f6d7e71757e7131706c76716b5f78727e7673317c7072">[email&#160;protected]</span>
+          </a>
+          <a href="https://www.linkedin.com/in/ranjanchauhan-cybersec" target="_blank" class="contact-link">
+            <span class="contact-link-icon">🔗</span>
+            linkedin.com/in/ranjanchauhan-cybersec
+          </a>
+          <a href="https://github.com/ghostempireis" target="_blank" class="contact-link">
+            <span class="contact-link-icon">💻</span>
+            github.com/ghostempireis
+          </a>
+        </div>
+      </div>
+      <form class="contact-form" action="https://formspree.io/f/mojklpvw" method="POST">
+        <div class="form-group">
+          <label class="form-label">YOUR_NAME</label>
+          <input class="form-input" name="name" type="text" placeholder="Enter your name..." required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">YOUR_EMAIL</label>
+          <input class="form-input" name="email" type="email" placeholder="Enter your email..." required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">MESSAGE</label>
+          <textarea class="form-textarea" name="message" placeholder="Type your message..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="align-self:flex-start">[ SEND MESSAGE ]</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-copy">
+    © 2026 <span>Ranjan Chauhan</span> · Built with 🛡️ & ☕
+  </div>
+  <div class="footer-links">
+    <a href="https://github.com/ghostempireis" target="_blank">GitHub</a>
+    <a href="https://www.linkedin.com/in/ranjanchauhan-cybersec" target="_blank">LinkedIn</a>
+    <a href="/cdn-cgi/l/email-protection#0476656a6e656a2a6b776d6a70446369656d682a676b69">Email</a>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// Matrix rain
+const canvas = document.getElementById('matrix-bg');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ><{}[]|/\\'.split('');
+const cols = Math.floor(canvas.width / 16);
+const drops = Array(cols).fill(1);
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(2,12,6,0.05)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#00ff6a';
+  ctx.font = '13px Share Tech Mono';
+  drops.forEach((y, i) => {
+    const char = chars[Math.floor(Math.random()*chars.length)];
+    ctx.fillText(char, i*16, y*16);
+    if (y*16 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  });
+}
+setInterval(drawMatrix, 50);
+
+// Cursor
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX - 6 + 'px';
+  cursor.style.top = e.clientY - 6 + 'px';
+  setTimeout(() => {
+    trail.style.left = e.clientX - 3 + 'px';
+    trail.style.top = e.clientY - 3 + 'px';
+  }, 80);
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+// Counter animation
+const counters = document.querySelectorAll('[data-count]');
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      const el = e.target;
+      const target = +el.dataset.count;
+      let count = 0;
+      const step = Math.ceil(target / 40);
+      const interval = setInterval(() => {
+        count = Math.min(count + step, target);
+        el.textContent = count + (target >= 10 ? '+' : '');
+        if(count >= target) clearInterval(interval);
+      }, 40);
+      counterObs.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObs.observe(c));
+
+// Mobile menu
+function toggleMenu() {
+  const links = document.querySelector('.nav-links');
+  links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+  links.style.flexDirection = 'column';
+  links.style.position = 'absolute';
+  links.style.top = '60px';
+  links.style.right = '1.5rem';
+  links.style.background = 'var(--bg2)';
+  links.style.padding = '1rem';
+  links.style.border = '1px solid var(--border)';
+}
+
+// Send message via Formspree
+async function handleSend() {
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const msg = document.getElementById('f-msg').value.trim();
+  const btn = document.getElementById('send-btn');
+  const status = document.getElementById('form-status');
+
+  if (!name || !email || !msg) {
+    status.style.display = 'block';
+    status.style.color = 'var(--red)';
+    status.textContent = '[ ERROR: All fields are required ]';
+    return;
+  }
+
+  btn.textContent = '[ SENDING... ]';
+  btn.disabled = true;
+  status.style.display = 'none';
+
+  try {
+    const res = await fetch('https://formspree.io/f/mojklpvw', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ name, email, message: msg })
+    });
+    if (res.ok) {
+      btn.textContent = '[ SENT! ✓ ]';
+      btn.style.background = 'var(--cyan)';
+      status.style.display = 'block';
+      status.style.color = 'var(--green)';
+      status.textContent = '[ MESSAGE DELIVERED → ranjan.osint@gmail.com ]';
+      document.getElementById('f-name').value = '';
+      document.getElementById('f-email').value = '';
+      document.getElementById('f-msg').value = '';
+      setTimeout(() => {
+        btn.textContent = '[ SEND MESSAGE ]';
+        btn.style.background = '';
+        btn.disabled = false;
+      }, 4000);
+    } else { throw new Error('Failed'); }
+  } catch(e) {
+    btn.textContent = '[ SEND MESSAGE ]';
+    btn.disabled = false;
+    status.style.display = 'block';
+    status.style.color = 'var(--red)';
+    status.textContent = '[ ERROR: Could not send. Email directly. ]';
+  }
+}
+</script>
+</body>
+</html>
